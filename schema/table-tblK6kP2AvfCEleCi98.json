@@ -1,0 +1,150 @@
+{
+  "id": "tblK6kP2AvfCEleCi98",
+  "name": "Task Management",
+  "description": null,
+  "dbTableName": "\"bseXFYU8K1xorCc0hPd\".\"task_managementa4ndJhDtD8\"",
+  "fields": [
+    {
+      "id": "fldRzqdm0u6qraPiYpL",
+      "name": "Task Description",
+      "dbFieldName": "Task_Description",
+      "type": "singleLineText",
+      "description": null,
+      "options": {},
+      "cellValueType": "string",
+      "isLookup": null,
+      "isComputed": null,
+      "isMultipleCellValue": null
+    },
+    {
+      "id": "fldvj92y5T7bWNs8O31",
+      "name": "Task Summary",
+      "dbFieldName": "Task_Summary",
+      "type": "singleLineText",
+      "description": null,
+      "options": {},
+      "cellValueType": "string",
+      "isLookup": null,
+      "isComputed": null,
+      "isMultipleCellValue": null
+    },
+    {
+      "id": "fldZqar9HUknal7i8Rw",
+      "name": "Assignee",
+      "dbFieldName": "Assignee",
+      "type": "singleLineText",
+      "description": null,
+      "options": {},
+      "cellValueType": "string",
+      "isLookup": null,
+      "isComputed": null,
+      "isMultipleCellValue": null
+    },
+    {
+      "id": "flddnnAZc3W5uKfHDYx",
+      "name": "Start Date",
+      "dbFieldName": "Start_Date",
+      "type": "date",
+      "description": null,
+      "options": {
+        "formatting": {
+          "timeZone": "Asia/Shanghai",
+          "date": "YYYY-MM-DD",
+          "time": "None"
+        }
+      },
+      "cellValueType": "dateTime",
+      "isLookup": null,
+      "isComputed": null,
+      "isMultipleCellValue": null
+    },
+    {
+      "id": "fldclxBlnhBJivTl6nZ",
+      "name": "Expected Completion Date",
+      "dbFieldName": "Expected_Completion_Date",
+      "type": "date",
+      "description": null,
+      "options": {
+        "formatting": {
+          "timeZone": "Asia/Shanghai",
+          "date": "YYYY-MM-DD",
+          "time": "None"
+        }
+      },
+      "cellValueType": "dateTime",
+      "isLookup": null,
+      "isComputed": null,
+      "isMultipleCellValue": null
+    },
+    {
+      "id": "fldIzCdJ8ISEXDFXuu8",
+      "name": "Actual Completion Date",
+      "dbFieldName": "Actual_Completion_Date",
+      "type": "date",
+      "description": null,
+      "options": {
+        "formatting": {
+          "timeZone": "Asia/Shanghai",
+          "date": "YYYY-MM-DD",
+          "time": "None"
+        }
+      },
+      "cellValueType": "dateTime",
+      "isLookup": null,
+      "isComputed": null,
+      "isMultipleCellValue": null
+    },
+    {
+      "id": "fld0OvsVj18ZKIkqWam",
+      "name": "Latest Progress Update",
+      "dbFieldName": "Latest_Progress_Update",
+      "type": "singleLineText",
+      "description": null,
+      "options": {},
+      "cellValueType": "string",
+      "isLookup": null,
+      "isComputed": null,
+      "isMultipleCellValue": null
+    },
+    {
+      "id": "fld47flvRtj5o7jkxB4",
+      "name": "Notes",
+      "dbFieldName": "Notes",
+      "type": "singleLineText",
+      "description": null,
+      "options": {},
+      "cellValueType": "string",
+      "isLookup": null,
+      "isComputed": null,
+      "isMultipleCellValue": null
+    },
+    {
+      "id": "fldNyAUwlGmgxibb8PD",
+      "name": "Progress",
+      "dbFieldName": "Progress",
+      "type": "singleSelect",
+      "description": null,
+      "options": [
+        "Completed",
+        "In Progress",
+        "Not Started"
+      ],
+      "cellValueType": "string",
+      "isLookup": null,
+      "isComputed": null,
+      "isMultipleCellValue": null
+    },
+    {
+      "id": "fldNKAalfbBMsbFD23v",
+      "name": "Important",
+      "dbFieldName": "Delayed",
+      "type": "checkbox",
+      "description": null,
+      "options": {},
+      "cellValueType": "boolean",
+      "isLookup": null,
+      "isComputed": null,
+      "isMultipleCellValue": null
+    }
+  ]
+}
