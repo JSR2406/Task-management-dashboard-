@@ -1,9 +1,7 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "@/components/ui/toaster"
 import "./globals.css"
-import { ErrorReporter, ReactErrorBoundary } from "@/components/error-reporter"
 
 export const metadata: Metadata = {
   title: "Task Management Dashboard",
@@ -19,10 +17,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="font-sans antialiased">
-        <ReactErrorBoundary>{children}</ReactErrorBoundary>
+        {children}
         <Toaster />
-        <Analytics />
-        <ErrorReporter />
       </body>
     </html>
   )

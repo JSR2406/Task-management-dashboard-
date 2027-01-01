@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox"
 import { Calendar, User, Clock, CheckCircle2, Circle, Star, FileText, Pencil, Save, X } from "lucide-react"
 import type { Task } from "@/app/actions/tasks"
-import { updateTask } from "@/app/actions/tasks"
+import { updateTask, deleteTask, getDashboardData, TASK_EVENT } from "@/app/actions/tasks"
 import { format } from "date-fns"
 
 interface TaskDetailModalProps {
@@ -128,7 +128,7 @@ function TaskEditForm({
             <Label htmlFor="progress">Progress</Label>
             <Select
               value={formData.progress || "Not Started"}
-              onValueChange={(value) => setFormData({ ...formData, progress: value as Task["progress"] })}
+              onValueChange={(value) => setFormData({ ...formData, progress: value as NonNullable<Task["progress"]> })}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -224,10 +224,11 @@ function TaskEditForm({
 
 function TaskViewCard({
   task,
-  onEdit,
+  onEdit, onDelete,
 }: {
   task: Task
   onEdit: () => void
+  onDelete: () => void
 }) {
   return (
     <div
@@ -250,7 +251,9 @@ function TaskViewCard({
         <div className="flex items-center gap-2 shrink-0">
           <Button variant="ghost" size="sm" onClick={onEdit}>
             <Pencil className="h-4 w-4" />
+            <span className="sr-only">Edit task</span>
           </Button>
+          <Button variant="ghost" size="sm" onClick={onDelete}>Delete</Button>
           {task.important && (
             <Badge className="text-xs bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-100">
               <Star className="h-3 w-3 mr-1" />
@@ -272,19 +275,19 @@ function TaskViewCard({
         {task.startDate && (
           <div className="flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5" />
-            <span>Start: {format(new Date(task.startDate), "MMM d, yyyy")}</span>
+            <span>Start: {format(new Date(task.startDate + "T00:00:00"), "MMM d, yyyy")}</span>
           </div>
         )}
         {task.expectedCompletionDate && (
           <div className="flex items-center gap-1">
             <Clock className="h-3.5 w-3.5" />
-            <span>Due: {format(new Date(task.expectedCompletionDate), "MMM d, yyyy")}</span>
+            <span>Due: {format(new Date(task.expectedCompletionDate + "T00:00:00"), "MMM d, yyyy")}</span>
           </div>
         )}
         {task.actualCompletionDate && (
           <div className="flex items-center gap-1">
             <CheckCircle2 className="h-3.5 w-3.5" />
-            <span>Completed: {format(new Date(task.actualCompletionDate), "MMM d, yyyy")}</span>
+            <span>Completed: {format(new Date(task.actualCompletionDate + "T00:00:00"), "MMM d, yyyy")}</span>
           </div>
         )}
       </div>
@@ -301,15 +304,30 @@ function TaskViewCard({
 export function TaskDetailModal({ open, onOpenChange, title, tasks, onTaskUpdated }: TaskDetailModalProps) {
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState("")
+  const [visibleTasks, setVisibleTasks] = useState<Task[]>([])
+  useEffect(() => {
+    if (!open) return
+    const refresh = () => {
+      try {
+        const ids = new Set(tasks.map(t=>t.id))
+        setVisibleTasks(getDashboardData().tasks.filter(t=>ids.has(t.id)))
+      } catch { setVisibleTasks([]); setError("Local storage is unavailable.") }
+    }
+    refresh()
+    window.addEventListener(TASK_EVENT, refresh)
+    return () => window.removeEventListener(TASK_EVENT, refresh)
+  }, [open, tasks])
 
   const handleSave = async (taskId: string, updates: Partial<Task>) => {
+    setError("")
     setSaving(true)
     try {
       await updateTask(taskId, updates)
       setEditingTaskId(null)
       onTaskUpdated?.()
     } catch (error) {
-      console.error("Failed to update task:", error)
+      setError("Task was not saved. Check title, field lengths, dates and completion status.")
     } finally {
       setSaving(false)
     }
@@ -318,6 +336,7 @@ export function TaskDetailModal({ open, onOpenChange, title, tasks, onTaskUpdate
   const handleClose = (open: boolean) => {
     if (!open) {
       setEditingTaskId(null)
+      setError("")
     }
     onOpenChange(open)
   }
@@ -331,17 +350,18 @@ export function TaskDetailModal({ open, onOpenChange, title, tasks, onTaskUpdate
             {title}
           </DialogTitle>
           <DialogDescription>
-            {tasks.length} task{tasks.length !== 1 ? "s" : ""} found
+            {visibleTasks.length} task{visibleTasks.length !== 1 ? "s" : ""} found
           </DialogDescription>
         </DialogHeader>
+        {error && <p role="alert" className="text-red-600">{error}</p>}
         <ScrollArea className="max-h-[60vh] pr-4">
-          {tasks.length === 0 ? (
+          {visibleTasks.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
               <p>No tasks to display</p>
             </div>
           ) : (
             <div className="space-y-3">
-              {tasks.map((task) => (
+              {visibleTasks.map((task) => (
                 <div key={task.id}>
                   {editingTaskId === task.id ? (
                     <div className="rounded-lg border p-4 bg-card">
@@ -353,7 +373,11 @@ export function TaskDetailModal({ open, onOpenChange, title, tasks, onTaskUpdate
                       />
                     </div>
                   ) : (
-                    <TaskViewCard task={task} onEdit={() => setEditingTaskId(task.id)} />
+                    <TaskViewCard task={task} onEdit={() => setEditingTaskId(task.id)} onDelete={() => {
+                      if (!window.confirm("Delete this local task?")) return
+                      try { deleteTask(task.id); setError(""); onTaskUpdated?.() }
+                      catch { setError("Task was not deleted.") }
+                    }} />
                   )}
                 </div>
               ))}

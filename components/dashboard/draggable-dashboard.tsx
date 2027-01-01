@@ -24,7 +24,8 @@ export function DraggableDashboard({ modules: initialModules }: DraggableDashboa
   const [isInitialized, setIsInitialized] = useState(false)
 
   useEffect(() => {
-    const savedOrder = localStorage.getItem(LAYOUT_STORAGE_KEY)
+    let savedOrder: string | null = null
+    try { savedOrder = sessionStorage.getItem(LAYOUT_STORAGE_KEY) } catch {}
     if (savedOrder) {
       try {
         const orderIds: string[] = JSON.parse(savedOrder)
@@ -47,7 +48,7 @@ export function DraggableDashboard({ modules: initialModules }: DraggableDashboa
   useEffect(() => {
     if (isInitialized) {
       const orderIds = modules.map((m) => m.id)
-      localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(orderIds))
+      try { sessionStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(orderIds)) } catch {}
     }
   }, [modules, isInitialized])
 
