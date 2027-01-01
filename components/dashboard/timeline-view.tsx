@@ -48,8 +48,8 @@ export function TimelineView({ tasks, onTaskUpdated }: TimelineViewProps) {
   const timelineTasks = tasks
     .filter((task) => task.expectedCompletionDate)
     .sort((a, b) => {
-      const dateA = new Date(a.expectedCompletionDate!)
-      const dateB = new Date(b.expectedCompletionDate!)
+      const dateA = new Date(a.expectedCompletionDate! + "T00:00:00")
+      const dateB = new Date(b.expectedCompletionDate! + "T00:00:00")
       return dateA.getTime() - dateB.getTime()
     })
 
@@ -62,7 +62,7 @@ export function TimelineView({ tasks, onTaskUpdated }: TimelineViewProps) {
   timelineTasks.forEach((task) => {
     let groupKey: string
 
-    const taskDate = startOfDay(new Date(task.expectedCompletionDate!))
+    const taskDate = startOfDay(new Date(task.expectedCompletionDate! + "T00:00:00"))
 
     if (task.overdue) {
       groupKey = "Overdue"
@@ -135,7 +135,7 @@ export function TimelineView({ tasks, onTaskUpdated }: TimelineViewProps) {
                                 {task.taskSummary || task.taskDescription || "Untitled Task"}
                               </h4>
                               <p className="text-xs text-muted-foreground mt-0.5">
-                                {task.assignee} • Due {format(new Date(task.expectedCompletionDate!), "MMM d")}
+                                {task.assignee} • Due {format(new Date(task.expectedCompletionDate! + "T00:00:00"), "MMM d")}
                               </p>
                             </div>
                           </div>

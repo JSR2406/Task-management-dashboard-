@@ -1,9 +1,7 @@
-import { getDashboardData } from "@/app/actions/tasks"
 import { DashboardContent } from "@/components/dashboard/dashboard-content"
 import { LayoutDashboard } from "lucide-react"
 
-export default async function DashboardPage() {
-  const { metrics, progressData, workloadData, importantTasks, tasks: allTasks } = await getDashboardData()
+export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-muted/30">
@@ -17,18 +15,12 @@ export default async function DashboardPage() {
             <h1 className="text-xl font-bold text-foreground">Task Management Dashboard</h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            Overview of your team&apos;s tasks, progress, and workload.{" "}
+            Local review workspace. Use synthetic tasks only; no team data, Teable connection or synchronization. Data stays in this browser tab until it is closed.{" "}
             <span className="text-xs text-muted-foreground/70">Drag modules to rearrange.</span>
           </p>
         </div>
 
-        <DashboardContent
-          metrics={metrics}
-          progressData={progressData}
-          workloadData={workloadData}
-          importantTasks={importantTasks}
-          allTasks={allTasks}
-        />
+        <DashboardContent />
       </div>
     </div>
   )
